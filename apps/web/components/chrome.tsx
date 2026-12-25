@@ -3,7 +3,7 @@
 import { listingById, produceTypeById } from "@nobar/demo";
 import { buttonClass, cn } from "@nobar/ui";
 import { Photo } from "./photo";
-import { House, LayoutGrid, LogIn, Mic, Scale, ShoppingBasket, ShoppingCart, Sprout, User, X } from "lucide-react";
+import { House, LayoutGrid, Mic, Scale, ShoppingBasket, Sprout, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { toFaDigits } from "@nobar/fa";
@@ -21,60 +21,42 @@ const NAV = [
   { href: "/categories", label: "دسته‌ها", icon: LayoutGrid },
   { href: "/baghboon", label: "باغبون", icon: Sprout },
   { href: "/cart", label: "سبد", icon: ShoppingBasket },
-  { href: "/me", label: "من", icon: User },
+  { href: "/me", label: "حساب من", icon: User },
 ] as const;
 
 export function BottomNav() {
   const path = usePathname();
+  const { cart, ready } = useStore();
+  const count = ready ? cart.reduce((s, i) => s + i.qty, 0) : 0;
   return (
-    <nav aria-label="منوی اصلی" className="nobar-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-line pb-[env(safe-area-inset-bottom)] md:hidden">
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+    <nav aria-label="منوی اصلی" className="nb-bottom">
+      <ul>
         {NAV.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? path === "/" : path.startsWith(href);
+          const ai = href === "/baghboon";
           return (
             <li key={href}>
-              <Link href={href} aria-current={active ? "page" : undefined} className={cn("relative flex min-h-15 flex-col items-center justify-center gap-1 text-[0.7rem]", active ? "font-bold text-brand" : "text-ink-soft")}>
-                <Icon className="size-6" strokeWidth={active ? 2.2 : 1.7} aria-hidden />
+              <Link href={href} aria-current={active ? "page" : undefined}>
+                {ai ? (
+                  <span className="nb-bottom-ai" aria-hidden>
+                    <Icon className="size-6" strokeWidth={2} />
+                  </span>
+                ) : (
+                  <Icon className="size-6" strokeWidth={active ? 2.2 : 1.7} aria-hidden />
+                )}
                 {label}
-                {href === "/cart" ? <CartCount className="absolute end-[calc(50%-1.5rem)] top-1.5" /> : null}
+                {href === "/cart" && count > 0 ? (
+                  <span className="nb-badge-count">
+                    {toFaDigits(count > 99 ? 99 : count)}
+                    <span className="sr-only"> قلم در سبد</span>
+                  </span>
+                ) : null}
               </Link>
             </li>
           );
         })}
       </ul>
     </nav>
-  );
-}
-
-function AccountButton() {
-  const { user, ready } = useStore();
-  if (ready && user) return (
-    <Link href="/me" className="nobar-account-button hidden min-h-11 items-center gap-2 md:inline-flex">
-      <User className="size-4" aria-hidden />
-      <span className="max-w-32 truncate">{user.name || "حساب من"}</span>
-    </Link>
-  );
-  return (
-    <Link href="/login" className="nobar-account-button hidden min-h-11 items-center gap-2 md:inline-flex">
-      <LogIn className="size-4" aria-hidden />
-      ورود / ثبت‌نام
-    </Link>
-  );
-}
-
-export function HeaderActions() {
-  return (
-    <div className="nobar-header-actions ms-auto flex items-center gap-2">
-      <Link href="/baghboon" className="nobar-header-baghboon hidden min-h-11 items-center gap-1.5 lg:inline-flex">
-        <Sprout className="size-4" aria-hidden /> باغبون
-      </Link>
-      <AccountButton />
-      <span className="hidden h-6 w-px bg-line-strong md:block" aria-hidden />
-      <Link href="/cart" className="nobar-cart-button relative grid size-11 place-items-center" aria-label="سبد خرید">
-        <ShoppingCart className="size-5" strokeWidth={1.8} aria-hidden />
-        <CartCount className="absolute -bottom-0.5 -start-0.5" />
-      </Link>
-    </div>
   );
 }
 

@@ -38,9 +38,11 @@ function Suggestions({ dest, exclude, title }: { dest: string; exclude: string[]
   const hits = search({ dest, sort: "rating" }).hits.filter((h) => !exclude.includes(h.listing.id)).slice(0, 12);
   if (!hits.length) return null;
   return (
-    <section className="overflow-hidden rounded-card border border-line bg-surface">
-      <h2 className="px-4 pt-4 text-lg font-extrabold">{title}</h2>
-      <ListingRail hits={hits} />
+    <section className="nb-section">
+      <div className="nb-section-head">
+        <h2 className="nb-section-title">{title}</h2>
+      </div>
+      <ListingRail hits={hits} label={title} />
     </section>
   );
 }
@@ -73,15 +75,15 @@ export default function CartPage() {
     <CheckoutSteps current={0} />
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="space-y-4">
-        <h1 className="text-xl font-extrabold">سبد خرید</h1>
+        <h1 className="text-xl font-extrabold">سبد خرید <span className="text-sm font-semibold text-ink-soft">({groups.reduce((n, g) => n + g.lines.length, 0).toLocaleString("fa-IR")} کالا)</span></h1>
         <p className="text-sm text-ink-soft">
           سفارش هر غرفه جدا آماده و ارسال می‌شود. ارسال به <span className="font-bold text-ink">{cityName(dest)}</span>.
         </p>
         {groups.map((g) => {
           const best = g.options[0];
           return (
-            <Card key={g.shop.id} className="overflow-hidden">
-              <div className="flex items-center justify-between gap-2 border-b border-line bg-surface-2 px-4 py-3">
+            <Card key={g.shop.id} className="nb-cart-shop overflow-hidden">
+              <div className="nb-cart-shop-head flex items-center justify-between gap-2 px-4 py-3">
                 <Link href={`/shop/${g.shop.id}`} className="flex items-center gap-2 font-bold hover:text-brand">
                   <Store className="size-5 text-brand" aria-hidden />
                   {g.shop.name}
@@ -138,8 +140,8 @@ export default function CartPage() {
         })}
       </div>
 
-      <aside className="lg:sticky lg:top-36 lg:self-start">
-        <Card className="space-y-3 p-5 shadow-none">
+      <aside className="lg:sticky lg:top-[calc(var(--nb-header-h)+16px)] lg:self-start">
+        <Card className="nb-summary space-y-3 p-5">
           <h2 className="text-lg font-extrabold">خلاصه‌ی سفارش</h2>
           <div className="flex justify-between text-sm">
             <span className="text-ink-soft">کالاها</span>

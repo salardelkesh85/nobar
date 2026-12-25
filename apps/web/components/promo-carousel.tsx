@@ -1,7 +1,6 @@
 "use client";
 
-import { cn } from "@nobar/ui";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -9,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 export interface Promo {
   href: string;
   src: string;
+  kicker?: string;
   title: string;
   body: string;
   cta: string;
@@ -26,13 +26,13 @@ export function PromoCarousel({ slides }: { slides: Promo[] }) {
     if (paused || reduce || slides.length < 2) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === "visible") setIndex((i) => (i + 1) % slides.length);
-    }, 5000);
+    }, 6000);
     return () => window.clearInterval(timer);
   }, [paused, slides.length]);
 
   return (
     <section
-      className="nx-promo"
+      className="nb-slider"
       aria-roledescription="carousel"
       aria-label="پیشنهادهای ویژه"
       onMouseEnter={() => setPaused(true)}
@@ -51,39 +51,44 @@ export function PromoCarousel({ slides }: { slides: Promo[] }) {
         go(index + (end > start ? 1 : -1));
       }}
     >
-      <div className="nx-promo-track" style={{ transform: `translate3d(${index * 100}%,0,0)` }}>
+      <div className="nb-slider-track" style={{ transform: `translate3d(${index * 100}%,0,0)` }}>
         {slides.map((s, i) => (
           <Link
             key={s.href + i}
             href={s.href}
-            className="nx-promo-slide"
+            className="nb-slide"
             aria-roledescription="slide"
             aria-label={`${i + 1} از ${slides.length}: ${s.title}`}
             aria-hidden={i !== index}
             tabIndex={i === index ? 0 : -1}
           >
-            <Image src={s.src} alt="" fill priority={i === 0} sizes="(max-width: 768px) 100vw, 1300px" className="nx-promo-image" />
-            <span className="nx-promo-shade" />
-            <span className="nx-promo-copy">
-              {i === 0 ? <h1 className="nx-promo-title">{s.title}</h1> : <span className="nx-promo-title">{s.title}</span>}
-              <span className="nx-promo-body">{s.body}</span>
-              <span className="nx-promo-cta">{s.cta}</span>
+            <Image src={s.src} alt="" fill priority={i === 0} sizes="(max-width: 1023px) 100vw, 920px" className="nb-slide-img" />
+            <span className="nb-slide-shade" />
+            <span className="nb-slide-copy">
+              {s.kicker ? <span className="nb-slide-kicker">{s.kicker}</span> : null}
+              {i === 0 ? <h1 className="nb-slide-title">{s.title}</h1> : <span className="nb-slide-title">{s.title}</span>}
+              <span className="nb-slide-body">{s.body}</span>
+              <span className="nb-slide-cta">
+                {s.cta} <ArrowLeft className="size-4" aria-hidden />
+              </span>
             </span>
           </Link>
         ))}
       </div>
       {slides.length > 1 ? (
         <>
-          <button type="button" className="nx-promo-arrow nx-promo-prev" onClick={() => go(index - 1)} aria-label="اسلاید قبلی">
-            <ChevronRight className="size-5" />
-          </button>
-          <button type="button" className="nx-promo-arrow nx-promo-next" onClick={() => go(index + 1)} aria-label="اسلاید بعدی">
-            <ChevronLeft className="size-5" />
-          </button>
-          <div className="nx-promo-dots">
+          <div className="nb-slider-dots">
             {slides.map((s, i) => (
-              <button key={s.title} type="button" onClick={() => go(i)} className={cn("nx-promo-dot", i === index && "is-active")} aria-label={`اسلاید ${i + 1}`} aria-current={i === index} />
+              <button key={s.title} type="button" onClick={() => go(i)} className="nb-slider-dot" aria-label={`اسلاید ${i + 1}`} aria-current={i === index} />
             ))}
+          </div>
+          <div className="nb-slider-arrows">
+            <button type="button" className="nb-slider-arrow" onClick={() => go(index - 1)} aria-label="اسلاید قبلی">
+              <ChevronRight className="size-5" />
+            </button>
+            <button type="button" className="nb-slider-arrow" onClick={() => go(index + 1)} aria-label="اسلاید بعدی">
+              <ChevronLeft className="size-5" />
+            </button>
           </div>
         </>
       ) : null}

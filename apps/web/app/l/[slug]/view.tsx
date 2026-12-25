@@ -23,6 +23,7 @@ import { ApiQandA, ApiReviewForm, useListingReviews } from "@/components/api-rev
 import { Gallery, QandA, RatingSummary, ReviewForm, SectionTabs, ShareButton, StickyBuyBar } from "@/components/product-extras";
 import type { BannerPhoto } from "@/lib/photos";
 import { ListingRail } from "@/components/listing-card";
+import { FreshJourney } from "@/components/fresh-journey";
 import { Photo } from "@/components/photo";
 import { useStore } from "@/lib/store";
 import { CatalogFailure, CatalogLoading } from "@/components/catalog-state";
@@ -133,6 +134,10 @@ export function ListingView({ id }: { id: string }) {
             ) : null}
           </div>
 
+          {fresh.badge !== "PREORDER" && quote.best ? (
+            <FreshJourney harvestedAt={l.harvestedAt} etaTo={quote.best.etaTo} freshOnArrivalDays={quote.best.freshOnArrivalDays} city={cityName(dest)} />
+          ) : null}
+
           <div>
             <h2 className="mb-2 font-bold">ویژگی‌ها</h2>
             <dl className="grid gap-2 text-sm sm:grid-cols-2">
@@ -209,9 +214,17 @@ export function ListingView({ id }: { id: string }) {
       <SectionTabs items={[["reviews", "دیدگاه‌ها"], ["questions", "پرسش و پاسخ"], ["story", "باغ‌نامه"], ["similar", "پیشنهادهای مشابه"]]} />
 
       {similar.length ? (
-        <section id="similar" className="scroll-mt-48 overflow-hidden rounded-card border border-line bg-surface">
-          <h2 className="px-4 pt-4 text-lg font-extrabold">{pt.name} از غرفه‌های دیگر</h2>
-          <ListingRail hits={similar} />
+        <section id="similar" className="nb-section scroll-mt-48">
+          <div className="nb-section-head">
+            <div>
+              <h2 className="nb-section-title">{pt.name} از غرفه‌های دیگر</h2>
+              <p className="nb-section-sub">قیمت تمام‌شده و تازگی را کنار هم ببینید</p>
+            </div>
+            <Link href={`/compare?type=${pt.id}`} className="nb-more">
+              مقایسه همه <ChevronLeft className="size-4" aria-hidden />
+            </Link>
+          </div>
+          <ListingRail hits={similar} label={`${pt.name} از غرفه‌های دیگر`} />
         </section>
       ) : null}
 

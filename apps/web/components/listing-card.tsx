@@ -1,7 +1,10 @@
+"use client";
+
 import { isNobar, minPricePerKg, type SearchHit } from "@nobar/demo";
 import { cn, Toman } from "@nobar/ui";
-import { Star, Truck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Leaf, Star, Truck } from "lucide-react";
 import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { FavoriteToggle, QuickAdd } from "./actions";
 import { Photo } from "./photo";
 
@@ -17,51 +20,70 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 
 /**
  * Product card used in every grid and rail. The headline price is the landed price per kilo for the buyer's
- * city (goods plus delivery), Nobar's honest comparison number; the goods-only price is shown beside it.
+ * city (goods plus delivery), Nobar's honest comparison number. The meter shows how much of the produce's shelf
+ * life is left when it reaches the buyer — the one thing a fruit buyer cares about that other marketplaces hide.
  */
 export function ListingCard({ hit, variant = "grid" }: { hit: SearchHit; variant?: "grid" | "row" }) {
   const { listing: l, shop, type, freshness, offer } = hit;
   const goodsPerKg = minPricePerKg(l);
   const firstPkg = l.packages[0]!;
   const eta = offer.delivery.etaMaxDays;
+  const freshDays = offer.delivery.freshOnArrivalDays;
+  const share = freshness.shelfDays > 0 ? Math.max(0.06, Math.min(1, freshDays / freshness.shelfDays)) : 0;
+  const fresh = freshness.badge === "FRESH_PICKED" || freshness.badge === "FRESH";
   return (
-    <article className={cn("nx-card", variant === "row" && "nx-card-row")}>
-      <div className="nx-card-media">
-        <Photo kind={type.id} alt="" fallback={{ emoji: type.emoji, hue: type.hue }} sizes="(max-width: 640px) 50vw, 240px" className="nx-card-photo" />
-        <div className="nx-card-badges">
-          {isNobar(l) ? <span className="nx-badge nx-badge-nobar">نوبر</span> : null}
-          <span className={cn("nx-badge", freshness.badge === "FRESH_PICKED" || freshness.badge === "FRESH" ? "nx-badge-fresh" : "nx-badge-muted")}>{FRESH_LABEL[freshness.badge]}</span>
+    <article className={cn("nb-pcard group", variant === "row" && "is-compact")}>
+      <div className="nb-pcard-media">
+        <Photo kind={type.id} alt="" fallback={{ emoji: type.emoji, hue: type.hue }} sizes="(max-width: 640px) 50vw, 220px" className="nb-pcard-photo" />
+        <div className="nb-pcard-badges">
+          {isNobar(l) ? <span className="nb-chip nb-chip-nobar">نوبر</span> : null}
+          <span className={cn("nb-chip", fresh ? "nb-chip-fresh" : "nb-chip-muted")}>
+            {fresh ? <Leaf className="size-3" aria-hidden /> : null}
+            {FRESH_LABEL[freshness.badge]}
+          </span>
+          {l.isOrganic ? <span className="nb-chip nb-chip-organic">ارگانیک</span> : null}
         </div>
-        <FavoriteToggle listingId={l.id} className="nx-card-fav" />
+        <FavoriteToggle listingId={l.id} className="nb-pcard-fav" />
       </div>
 
-      <div className="nx-card-body">
-        <h3 className="nx-card-title">
-          <Link href={"/l/" + l.id} className="nx-card-link">
+      <div className="nb-pcard-body">
+        <h3 className="nb-pcard-title">
+          <Link href={"/l/" + l.id} className="nb-pcard-link">
             {l.title}
           </Link>
         </h3>
-        <p className="nx-card-meta">
-          <span className="nx-card-shop">{shop.name}</span>
+        <p className="nb-pcard-meta">
+          <span className="nb-pcard-shop">{shop.name}</span>
           {shop.ratingCount ? (
-            <span className="nx-card-rating">
-              <Star className="size-3 fill-current" aria-hidden /> {shop.ratingAvg.toLocaleString("fa-IR")}
+            <span className="nb-rating">
+              <Star className="size-3" aria-hidden /> {shop.ratingAvg.toLocaleString("fa-IR")}
             </span>
           ) : null}
         </p>
-        <p className="nx-card-eta">
-          <Truck className="size-3.5" aria-hidden /> {eta === 0 ? "رسیدن امروز" : `رسیدن تا ${fa(eta)} روز`}
+        {freshness.badge !== "PREORDER" && freshDays > 0 ? (
+          <div className="nb-fresh">
+            <p className="nb-fresh-row">
+              <span>تازگی در مقصد</span>
+              <strong>{fa(freshDays)} روز</strong>
+            </p>
+            <div className={cn("nb-meter", share < 0.4 && "is-low")} role="presentation">
+              <span style={{ width: `${Math.round(share * 100)}%` }} />
+            </div>
+          </div>
+        ) : null}
+        <p className="nb-pcard-meta">
+          <Truck className="size-3.5 shrink-0" aria-hidden /> {eta === 0 ? "رسیدن امروز" : `رسیدن تا ${fa(eta)} روز`}
         </p>
 
-        <div className="nx-card-foot">
-          <div className="nx-card-price">
-            <p className="nx-card-price-main">
+        <div className="nb-pcard-foot">
+          <div className="nb-price">
+            <p className="nb-price-main">
               <Toman rial={offer.landedPerKgRial} unit={false} />
-              <span>تومان</span>
+              <small>تومان</small>
             </p>
-            <p className="nx-card-price-note">{goodsPerKg ? "هر کیلو، با ارسال" : firstPkg.label}</p>
+            <p className="nb-price-note">{goodsPerKg ? "هر کیلو، با ارسال" : firstPkg.label}</p>
           </div>
-          <QuickAdd listingId={l.id} packageId={firstPkg.id} label={firstPkg.label} className="nx-card-add" />
+          <QuickAdd listingId={l.id} packageId={firstPkg.id} label={firstPkg.label} className="nb-pcard-add" />
         </div>
       </div>
     </article>
@@ -70,7 +92,7 @@ export function ListingCard({ hit, variant = "grid" }: { hit: SearchHit; variant
 
 export function ListingGrid({ hits, className }: { hits: SearchHit[]; className?: string }) {
   return (
-    <div className={cn("nx-grid", className)}>
+    <div className={cn("nb-grid", className)}>
       {hits.map((h) => (
         <ListingCard key={h.listing.id} hit={h} />
       ))}
@@ -78,14 +100,57 @@ export function ListingGrid({ hits, className }: { hits: SearchHit[]; className?
   );
 }
 
-export function ListingRail({ hits }: { hits: SearchHit[] }) {
+/** Horizontal rail with scroll-snap; arrow buttons on devices with a pointer, swipe on touch. */
+export function Rail({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+  const track = useRef<HTMLUListElement>(null);
+  const [edge, setEdge] = useState({ start: true, end: false });
+
+  const update = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    // RTL: scrollLeft is 0 at the start and negative toward the end
+    const pos = Math.abs(el.scrollLeft);
+    setEdge({ start: pos < 4, end: pos + el.clientWidth >= el.scrollWidth - 4 });
+  }, []);
+
+  useEffect(() => {
+    update();
+    const el = track.current;
+    if (!el) return;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [update]);
+
+  const move = (dir: 1 | -1) => {
+    const el = track.current;
+    if (!el) return;
+    el.scrollBy({ left: -dir * el.clientWidth * 0.85, behavior: "smooth" });
+  };
+
   return (
-    <ul className="nx-rail">
+    <div className={cn("nb-rail", className)}>
+      <ul ref={track} className="nb-rail-track nb-scroller" onScroll={update} aria-label={label}>
+        {children}
+      </ul>
+      <button type="button" className="nb-rail-arrow nb-rail-prev" onClick={() => move(-1)} disabled={edge.start} aria-label="قبلی">
+        <ChevronRight className="size-5" />
+      </button>
+      <button type="button" className="nb-rail-arrow nb-rail-next" onClick={() => move(1)} disabled={edge.end} aria-label="بعدی">
+        <ChevronLeft className="size-5" />
+      </button>
+    </div>
+  );
+}
+
+export function ListingRail({ hits, label }: { hits: SearchHit[]; label?: string }) {
+  return (
+    <Rail label={label}>
       {hits.map((h) => (
-        <li key={h.listing.id} className="nx-rail-item">
+        <li key={h.listing.id}>
           <ListingCard hit={h} variant="row" />
         </li>
       ))}
-    </ul>
+    </Rail>
   );
 }
