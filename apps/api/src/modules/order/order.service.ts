@@ -200,10 +200,14 @@ export class OrderService {
       );
       const [{ n: expected } = { n: 0 }] = await sql.query<{ n: number }>("select count(*)::int as n from ordering.stock_reservations where checkout_id = $1", [settled.checkoutId]);
       let usable = !!c && c.status === "PENDING_PAYMENT" && new Date(c.expires_at) > new Date() && reservations.length === expected && Number(c.total_rial) === settled.amountRial;
+      // one listing can be reserved several times (two package sizes), and the seller may have lowered its
+      // stock since: compare the stock with everything this checkout takes from that listing
+      const needed = new Map<string, number>();
+      for (const r of reservations) needed.set(r.listing_id, (needed.get(r.listing_id) ?? 0) + Number(r.quantity_base));
       if (usable) {
-        for (const r of reservations) {
-          const stock = await this.catalog.lockStock(sql, r.listing_id);
-          if (!stock || stock.stockBase < Number(r.quantity_base)) usable = false;
+        for (const [listingId, quantity] of needed) {
+          const stock = await this.catalog.lockStock(sql, listingId);
+          if (!stock || stock.stockBase < quantity) usable = false;
         }
       }
       if (!usable) {
@@ -212,7 +216,10 @@ export class OrderService {
         if (counted) counted.late = true;
         return { checkoutId: settled.checkoutId, paid: false };
       }
-      for (const r of reservations) await this.catalog.takeStock(sql, r.listing_id, Number(r.quantity_base));
+      for (const [listingId, quantity] of needed) {
+        // the rows are locked and checked above, so this cannot fail; if it ever does, nothing is booked
+        if (!(await this.catalog.takeStock(sql, listingId, quantity))) throw new Error(`stock of listing ${listingId} changed under its row lock`);
+      }
       await sql.query("update ordering.stock_reservations set released_at = now() where checkout_id = $1 and released_at is null", [settled.checkoutId]);
       await sql.query("update ordering.checkouts set status = 'PAID', payment_id = $2, updated_at = now() where id = $1", [settled.checkoutId, settled.paymentId]);
       await this.placeOrders(sql, settled.checkoutId);

@@ -110,6 +110,31 @@ describe("payment into escrow", () => {
     expect((await call("POST", `/v1/checkouts/${checkout.body.id}/pay`, undefined, b.cookie, { "idempotency-key": key() })).status).toBe(201);
   });
 
+  it("checks the stock against every package of a listing together, not one reservation at a time", async () => {
+    const small = listing.packages[0]!;
+    const large = listing.packages[1]!;
+    const b = await signIn();
+    const addr = await call("POST", "/v1/me/addresses", { title: "خانه", cityId: "tehran", name: "خریدار نوبر", phone: "09121234567", line: "تهران، خیابان نمونه، پلاک ۱۲", postalCode: "1234567890" }, b.cookie);
+    for (const p of [small, large]) expect((await call("POST", "/v1/cart/items?dest=tehran", { listingId: listing.id, packageId: p.id, qty: 1 }, b.cookie, { "idempotency-key": key() })).status).toBe(201);
+    const checkout = await call("POST", "/v1/checkouts", { addressId: addr.body.id, paymentMethod: "GATEWAY" }, b.cookie, { "idempotency-key": key() });
+    expect(checkout.status).toBe(201);
+    const pay = await call("POST", `/v1/checkouts/${checkout.body.id}/pay`, undefined, b.cookie, { "idempotency-key": key() });
+    // the seller's morning update lowers the stock: enough for either package, not for both
+    const lowered = Math.max(small.netGrams!, large.netGrams!);
+    await db().query("update catalog.listings set stock_base = $2 where id = $1", [listing.id, lowered]);
+    api.app.get(CatalogService).invalidate();
+    try {
+      const authority = decodeURIComponent(pay.body.redirectUrl.split("/fake/")[1]);
+      expect((await call("GET", `/v1/payments/callback?Authority=${encodeURIComponent(authority)}&Status=OK`)).headers.get("location")).toContain("payment=failed");
+      expect(await stock()).toBe(lowered);
+      expect((await call("GET", "/v1/me/wallet", undefined, b.cookie)).body.balanceRial).toBe(checkout.body.totalRial);
+      expect((await call("GET", "/v1/orders", undefined, b.cookie)).body.filter((o: { checkoutId: string }) => o.checkoutId === checkout.body.id)).toEqual([]);
+    } finally {
+      await db().query("update catalog.listings set stock_base = 1000000 where id = $1", [listing.id]);
+      api.app.get(CatalogService).invalidate();
+    }
+  });
+
   it("puts a payment that arrives after the checkout expired into the buyer's wallet", async () => {
     const b = await signIn();
     const addr = await call("POST", "/v1/me/addresses", { title: "خانه", cityId: "tehran", name: "خریدار نوبر", phone: "09121234567", line: "تهران، خیابان نمونه، پلاک ۱۲", postalCode: "1234567890" }, b.cookie);
@@ -225,6 +250,21 @@ describe("money stays consistent", () => {
       "select txn_id from payment.ledger_entries group by txn_id having sum(case when direction = 'D' then amount_rial else 0 end) <> sum(case when direction = 'C' then amount_rial else 0 end)",
     );
     expect(unbalanced).toEqual([]);
+  });
+
+  it("pays a balance once when two payout runs start together", async () => {
+    // a balance owed to the shop (balanced: out of escrow, into the seller's account)
+    const owed = 1_234_560;
+    await db().query(
+      `insert into payment.ledger_entries (id, txn_id, account, direction, amount_rial, memo, ref) values
+         (gen_random_uuid(), '00000000-0000-7000-8000-000000000001', 'escrow', 'D', $2, 'test', 'test:payout-race'),
+         (gen_random_uuid(), '00000000-0000-7000-8000-000000000001', $1, 'C', $2, 'test', 'test:payout-race')`,
+      [`seller:${listing.shopId}`, owed],
+    );
+    const runs = await Promise.all([1, 2].map(() => call("POST", "/v1/admin/payouts", undefined, admin.cookie, { "idempotency-key": key() })));
+    const paid = runs.flatMap((r) => r.body as Array<{ shopId: string; amountRial: number }>).filter((p) => p.shopId === listing.shopId);
+    expect(paid.map((p) => p.amountRial)).toEqual([owed]);
+    expect(await balance(`seller:${listing.shopId}`)).toBe(0);
   });
 
   it("flags a shop with many rejected and disputed orders, with reasons, and changes nothing", async () => {

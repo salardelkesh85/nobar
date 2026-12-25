@@ -214,6 +214,9 @@ export class PaymentService {
   /** Pays every positive seller balance in one batch (bank transfer itself is outside the system for now). */
   async runPayouts(adminId: string): Promise<Array<{ id: string; shopId: string; amountRial: number }>> {
     return this.db.tx(async (sql) => {
+      // one payout run at a time: two staff clicks (two tabs, two keys) would otherwise both read the same
+      // balances and pay every shop twice; the second run waits and then finds nothing left to pay
+      await sql.query("select pg_advisory_xact_lock(7226002)");
       const rows = await sql.query<{ account: string; balance: number }>(
         `select account, sum(case when direction = 'C' then amount_rial else -amount_rial end)::bigint as balance
          from payment.ledger_entries where account like 'seller:%' group by account having sum(case when direction = 'C' then amount_rial else -amount_rial end) > 0`,
