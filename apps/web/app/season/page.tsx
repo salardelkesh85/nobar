@@ -3,6 +3,7 @@ import { cn } from "@nobar/ui";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { NobarSubscribe } from "@/components/nobar-subscribe";
+import { PageIntro } from "@/components/page-intro";
 import { Photo } from "@/components/photo";
 
 export const metadata: Metadata = { title: "تقویم نوبر", description: "هر میوه و سبزی در کدام ماه در فصل خودش است." };
@@ -11,11 +12,15 @@ export default function SeasonPage() {
   const month = currentMonth();
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-xl font-extrabold sm:text-2xl">تقویم نوبر</h1>
-        <p className="mt-1 text-ink-soft">هر محصول در کدام ماه‌ها فصل دارد. خانه‌های پررنگ اوج فصل است. ماه جاری: {JALALI_MONTHS[month - 1]}.</p>
-      </header>
-      <div className="studio-season-scroll overflow-x-auto rounded-card border border-line bg-surface" role="region" aria-label="تقویم فصل‌ها؛ برای دیدن همهٔ ماه‌ها جدول را افقی حرکت دهید" tabIndex={0}>
+      <PageIntro
+        title="تقویم نوبر"
+        description="هر محصول در کدام ماه‌ها فصل دارد؛ خانه‌های پررنگ اوج فصل است."
+        theme="winter"
+        produce={PRODUCE_TYPES.filter((t) => t.months.includes(month)).slice(0, 3).map((t) => t.id)}
+      >
+        <span className="nb-art-kicker">ماه جاری: {JALALI_MONTHS[month - 1]}</span>
+      </PageIntro>
+      <div className="studio-season-scroll nb-season overflow-x-auto bg-surface" role="region" aria-label="تقویم فصل‌ها؛ برای دیدن همهٔ ماه‌ها جدول را افقی حرکت دهید" tabIndex={0}>
         <table className="w-full min-w-[46rem] border-collapse text-sm">
           <caption className="sr-only">تقویم فصل محصولات بر اساس ماه شمسی</caption>
           <thead>

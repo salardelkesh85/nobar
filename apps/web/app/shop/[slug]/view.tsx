@@ -3,17 +3,13 @@
 import { cityName, METHOD_FA, provinceOfCity, reviewsForShop, SHOP_TYPE_FA } from "@nobar/demo";
 import { Badge, EmptyState, RatingStars, RelativeDay } from "@nobar/ui";
 import { BadgeCheck, Check, Clock, MapPin, Star, Truck } from "lucide-react";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ListingGrid } from "@/components/listing-card";
 import { Photo } from "@/components/photo";
-import { bannerSrc, type BannerPhoto } from "@/lib/photos";
+import { ArtDecor, ArtPlates, themeFor } from "@/components/art-banner";
 import { useStore } from "@/lib/store";
 import { CatalogFailure, CatalogLoading } from "@/components/catalog-state";
 import { useCatalogSearch, useCatalogShop } from "@/lib/api-catalog";
-
-const coverFor = (art: string): BannerPhoto =>
-  ["pomegranate", "quince", "barberry"].includes(art) ? "banner-pomegranate" : ["apple-red", "apple-yellow", "grape-white", "walnut"].includes(art) ? "banner-orchard" : "banner-market";
 
 export function ShopView({ id }: { id: string }) {
   const { dest } = useStore();
@@ -38,9 +34,15 @@ export function ShopView({ id }: { id: string }) {
     <div className="space-y-4">
       {/* Shop header */}
       <header className="studio-shop-profile overflow-hidden rounded-card border border-line bg-surface">
-        <div className="relative h-32 sm:h-44">
-          <Image src={bannerSrc(coverFor(shop.art))} alt="" fill priority sizes="100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-linear-to-t from-black/45 to-transparent" />
+        <div className={`nb-art nb-art-${themeFor(shop.art)} nb-shopcover`} aria-hidden>
+          <ArtDecor theme={themeFor(shop.art)} />
+          <span className="nb-shopcover-story">
+            <span className="nb-art-kicker">باغ‌نامه</span>
+            <span className="nb-shopcover-title">{shop.story.title}</span>
+          </span>
+          <span className="nb-art-stage">
+            <ArtPlates produce={[...new Set([shop.art, ...res.hits.map((h) => h.type.id)])].slice(0, 3)} sizes="220px" />
+          </span>
         </div>
         <div className="flex flex-col gap-4 px-4 pb-4 sm:flex-row sm:items-end sm:px-6">
           <Photo kind={shop.art} alt="" sizes="112px" fallback={{ emoji: shop.emoji, hue: shop.hue }} className="-mt-12 size-24 shrink-0 rounded-full border-4 border-surface sm:size-28" />

@@ -1,5 +1,5 @@
 import { BrandLogo } from "@nobar/ui";
-import { ArrowLeft, BadgeCheck, ChevronUp, Headset, ShieldCheck, Smartphone, Truck, Wallet } from "lucide-react";
+import { ArrowLeft, BadgeCheck, ChevronUp, Headset, Leaf, Mail, MapPin, ShieldCheck, Smartphone, Truck, Wallet } from "lucide-react";
 import Link from "next/link";
 
 const COLUMNS: Array<[string, Array<[string, string]>]> = [
@@ -45,35 +45,50 @@ const PROMISES = [
 /** Link to the Android app's download page; the block is hidden when it is not set. */
 const ANDROID_URL = process.env.NEXT_PUBLIC_ANDROID_URL;
 
+/** Store footer: promise strip on white, then a deep-green body with links, the seller call and the app. */
 export function SiteFooter() {
   return (
-    <footer className="nx-footer">
-      <div className="nx-footer-inner">
-        <div className="nx-footer-top">
-          <Link href="/" className="nx-footer-brand" aria-label="نوبر — صفحه‌ی اصلی">
-            <BrandLogo height={40} />
-            <small>از باغ تا سفره</small>
-          </Link>
-          <a href="#main" className="nx-footer-totop">
-            بازگشت به بالا <ChevronUp className="size-4" aria-hidden />
-          </a>
-        </div>
-
-        <ul className="nx-footer-promises">
-          {PROMISES.map(({ icon: Icon, title, body }) => (
-            <li key={title}>
-              <span className="nx-footer-promise-icon" aria-hidden>
-                <Icon className="size-6" strokeWidth={1.6} />
-              </span>
+    <footer className="nb-footer">
+      <ul className="nb-footer-promises" aria-label="تعهدهای نوبر">
+        {PROMISES.map(({ icon: Icon, title, body }) => (
+          <li key={title}>
+            <span className="nb-footer-promise-icon" aria-hidden>
+              <Icon className="size-6" strokeWidth={1.7} />
+            </span>
+            <span>
               <strong>{title}</strong>
               <span>{body}</span>
-            </li>
-          ))}
-        </ul>
+            </span>
+          </li>
+        ))}
+      </ul>
 
-        <div className="nx-footer-grid">
+      <div className="nb-footer-body">
+        <svg className="nb-footer-leaf" viewBox="0 0 64 64" aria-hidden>
+          <path d="M8 56C8 28 28 8 56 8c0 28-20 48-48 48Z" fill="currentColor" />
+        </svg>
+        <div className="nb-footer-inner">
+          <div className="nb-footer-about">
+            <Link href="/" className="nb-footer-brand" aria-label="نوبر — صفحه‌ی اصلی">
+              <BrandLogo height={42} tone="dark" />
+            </Link>
+            <p>بازار سراسری میوه و سبزی: باغدار و غرفه‌دار مستقیم به خریدار می‌فروشند و هر محصول فقط به شهری عرضه می‌شود که تازه به آن برسد.</p>
+            <ul className="nb-footer-contact">
+              <li>
+                <MapPin className="size-4" aria-hidden /> منطقه‌ی آزمایشی: میاندوآب و ارومیه
+              </li>
+              <li>
+                <Leaf className="size-4" aria-hidden /> از باغ تا سفره
+              </li>
+              <li>
+                <Mail className="size-4" aria-hidden />
+                <Link href="/contact">تماس با پشتیبانی</Link>
+              </li>
+            </ul>
+          </div>
+
           {COLUMNS.map(([title, links]) => (
-            <nav key={title} aria-label={title}>
+            <nav key={title} aria-label={title} className="nb-footer-col">
               <h2>{title}</h2>
               <ul>
                 {links.map(([href, label]) => (
@@ -84,16 +99,17 @@ export function SiteFooter() {
               </ul>
             </nav>
           ))}
-          <div className="nx-footer-side">
-            <div className="nx-footer-seller">
-              <h2>باغ یا مغازه‌ی میوه دارید؟</h2>
-              <p>محصول‌تان را مستقیم به خریدارهای سراسر ایران بفروشید.</p>
+
+          <div className="nb-footer-side">
+            <div className="nb-footer-seller">
+              <strong>باغ یا مغازه‌ی میوه دارید؟</strong>
+              <span>محصول‌تان را مستقیم به خریدارهای سراسر ایران بفروشید.</span>
               <Link href="/about/sell">
                 غرفه‌دار نوبر شوید <ArrowLeft className="size-4" aria-hidden />
               </Link>
             </div>
             {ANDROID_URL ? (
-              <a href={ANDROID_URL} className="nx-footer-app" rel="noopener">
+              <a href={ANDROID_URL} className="nb-footer-app" rel="noopener">
                 <Smartphone className="size-6" strokeWidth={1.6} aria-hidden />
                 <span>
                   <strong>اپلیکیشن اندروید نوبر</strong>
@@ -103,13 +119,14 @@ export function SiteFooter() {
             ) : null}
           </div>
         </div>
-      </div>
 
-      <div className="nx-footer-bottom">
-        <div>
+        <div className="nb-footer-bottom">
           <span>© ۱۴۰۵ نوبر</span>
           <span>نسخه‌ی نمایشی: داده‌ها و عکس‌ها نمونه‌اند و پرداخت واقعی انجام نمی‌شود.</span>
           <Link href="/about/credits">منابع تصاویر</Link>
+          <a href="#main" className="nb-footer-totop">
+            بازگشت به بالا <ChevronUp className="size-4" aria-hidden />
+          </a>
         </div>
       </div>
     </footer>

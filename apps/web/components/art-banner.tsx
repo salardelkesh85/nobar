@@ -116,6 +116,39 @@ const DECOR: Record<BannerTheme, ReactNode> = {
   ),
 };
 
+/** The banner theme that suits a produce photo id (lib/photos), for covers drawn from a shop's or category's produce. */
+export function themeFor(kind: string | undefined): BannerTheme {
+  if (!kind) return "orchard";
+  if (["pomegranate", "barberry", "quince", "tomato"].includes(kind)) return "pomegranate";
+  if (["tangerine", "orange", "sweet-lime", "persimmon", "pumpkin"].includes(kind)) return "citrus";
+  if (["walnut", "dates-mazafati", "potato", "onion"].includes(kind)) return "nuts";
+  if (["herbs", "spinach", "cucumber", "eggplant"].includes(kind)) return "greens";
+  if (kind === "kiwi") return "kiwi";
+  return "orchard";
+}
+
+/** The glow and ornaments of a theme, for surfaces other than banners (page headers, shop covers). */
+export function ArtDecor({ theme }: { theme: BannerTheme }) {
+  return (
+    <>
+      <span className="nb-art-glow" aria-hidden />
+      {DECOR[theme]}
+    </>
+  );
+}
+
+/** Up to three produce photos as floating plates, positioned by the surrounding `.nb-art-stage` rules. */
+export function ArtPlates({ produce, sizes = "200px" }: { produce: string[]; sizes?: string }) {
+  const [main, second, third] = produce;
+  return (
+    <>
+      {third ? <Photo kind={third} alt="" sizes="120px" className="nb-art-plate nb-art-plate-3" /> : null}
+      {second ? <Photo kind={second} alt="" sizes="160px" className="nb-art-plate nb-art-plate-2" /> : null}
+      {main ? <Photo kind={main} alt="" sizes={sizes} className="nb-art-plate nb-art-plate-1" /> : null}
+    </>
+  );
+}
+
 /**
  * A designed promo banner made entirely from code: theme gradient, SVG ornaments, produce photos as round "plates"
  * and a bold headline with a pill button — the art-directed look of big marketplaces, without stock artwork.

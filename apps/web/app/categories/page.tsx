@@ -1,29 +1,32 @@
-import {
-  CATEGORIES,
-  cityName,
-  LISTINGS,
-  PRODUCE_TYPES,
-  SHOPS,
-} from "@nobar/demo";
+import { CATEGORIES, cityName, LISTINGS, PRODUCE_TYPES, SHOPS } from "@nobar/demo";
 import { ArrowLeft, MapPin } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Photo } from "@/components/photo";
+import { ArtBanner, type BannerTheme } from "@/components/art-banner";
 import { PageIntro } from "@/components/page-intro";
+import { Photo } from "@/components/photo";
 
 export const metadata: Metadata = { title: "دسته‌بندی‌ها" };
 
+const THEME: Record<string, BannerTheme> = { fruit: "orchard", citrus: "citrus", veg: "pomegranate", greens: "greens", dried: "nuts" };
+const BLURB: Record<string, string> = {
+  fruit: "سیب، انار، انگور و میوه‌های فصل",
+  citrus: "نارنگی، پرتقال و لیموشیرین شمال",
+  veg: "گوجه، خیار، بادمجان و صیفی فضای باز",
+  greens: "سبزی خوردن و اسفناج همان روز",
+  dried: "گردو، زرشک و خرمای امسال",
+};
+
 export default function CategoriesPage() {
-  const origins = [
-    ...new Set(SHOPS.filter((s) => s.status === "ACTIVE").map((s) => s.cityId)),
-  ];
+  const origins = [...new Set(SHOPS.filter((s) => s.status === "ACTIVE").map((s) => s.cityId))];
   const published = (typeId: string) => LISTINGS.filter((l) => l.produceTypeId === typeId && l.status === "PUBLISHED").length;
   return (
-    <div className="nx-catpage">
-      <PageIntro title="دسته‌بندی محصولات" description="میوه، سبزی و خشکبار؛ هر محصول از چند غرفه." href="/season" action="تقویم فصل" />
-      <nav className="nx-catpage-jumps" aria-label="رفتن به دسته">
+    <div className="nb-page">
+      <PageIntro title="دسته‌بندی محصولات" description="میوه، سبزی و خشکبار؛ هر محصول از چند غرفه، با قیمت تمام‌شده تا شهر شما." href="/season" action="تقویم فصل" theme="citrus" produce={["orange", "apple-red", "herbs"]} />
+      <nav className="nb-chips nb-scroller" aria-label="رفتن به دسته">
         {CATEGORIES.map((c) => (
-          <a key={c.id} href={`#category-${c.id}`} className="nx-chip">
+          <a key={c.id} href={`#category-${c.id}`} className="nb-chiplink">
+            <Photo kind={c.art} alt="" sizes="28px" className="nb-chiplink-photo" />
             {c.name}
           </a>
         ))}
@@ -31,21 +34,20 @@ export default function CategoriesPage() {
       {CATEGORIES.map((c) => {
         const types = PRODUCE_TYPES.filter((p) => p.categoryId === c.id && published(p.id) > 0);
         if (!types.length) return null;
+        const total = types.reduce((n, t) => n + published(t.id), 0);
         return (
-          <section key={c.id} id={`category-${c.id}`} className="nx-section nx-catpage-section">
-            <div className="nx-section-head">
-              <h2 className="nx-section-title">{c.name}</h2>
-              <Link href={`/search?cat=${c.id}`} className="nx-section-more">
-                همه‌ی محصولات <ArrowLeft className="size-4" aria-hidden />
-              </Link>
-            </div>
-            <ul className="nx-catpage-grid">
+          <section key={c.id} id={`category-${c.id}`} className="nb-catblock scroll-mt-40" aria-label={c.name}>
+            <ArtBanner
+              data={{ href: `/search?cat=${c.id}`, theme: THEME[c.id] ?? "orchard", kicker: `${total.toLocaleString("fa-IR")} محصول`, title: c.name, subtitle: BLURB[c.id], cta: "همه‌ی محصولات", produce: types.slice(0, 3).map((t) => t.id) }}
+            />
+            <ul className="nb-typegrid">
               {types.map((pt) => (
                 <li key={pt.id}>
-                  <Link href={`/p/${pt.id}`} className="nx-cat">
-                    <Photo kind={pt.id} alt="" sizes="(max-width: 700px) 22vw, 96px" fallback={{ emoji: pt.emoji, hue: pt.hue }} className="nx-cat-photo" />
-                    <span className="nx-cat-name">{pt.name}</span>
-                    <small className="nx-cat-count">{published(pt.id).toLocaleString("fa-IR")} محصول</small>
+                  <Link href={`/p/${pt.id}`} className="nb-typecard">
+                    <Photo kind={pt.id} alt="" sizes="96px" fallback={{ emoji: pt.emoji, hue: pt.hue }} className="nb-typecard-photo" />
+                    <span className="nb-typecard-name">{pt.name}</span>
+                    <span className="nb-typecard-count">{published(pt.id).toLocaleString("fa-IR")} محصول</span>
+                    <ArrowLeft className="nb-typecard-go size-4" aria-hidden />
                   </Link>
                 </li>
               ))}
@@ -53,17 +55,17 @@ export default function CategoriesPage() {
           </section>
         );
       })}
-      <section className="nx-section">
-        <div className="nx-section-head">
+      <section className="nb-section">
+        <div className="nb-section-head">
           <div>
-            <h2 className="nx-section-title">خرید از مبدأ</h2>
-            <p className="nx-section-sub">محصول هر شهر، از باغدارهای همان‌جا</p>
+            <h2 className="nb-section-title">خرید از مبدأ</h2>
+            <p className="nb-section-sub">محصول هر شهر، از باغدارهای همان‌جا</p>
           </div>
         </div>
-        <ul className="nx-origins">
+        <ul className="nb-origins">
           {origins.map((id) => (
             <li key={id}>
-              <Link href={`/origin/${id}`} className="nx-origin">
+              <Link href={`/origin/${id}`} className="nb-origin">
                 <MapPin className="size-4" aria-hidden />
                 <span>{cityName(id)}</span>
               </Link>

@@ -1,81 +1,67 @@
-import {
-  cityName,
-  LISTINGS,
-  ratingBayes,
-  SHOP_TYPE_FA,
-  SHOPS,
-} from "@nobar/demo";
-import { ArrowUpLeft, BadgeCheck, MapPin, Star } from "lucide-react";
+import { cityName, LISTINGS, ratingBayes, SHOP_TYPE_FA, SHOPS } from "@nobar/demo";
+import { ArrowLeft, BadgeCheck, MapPin, Package, Star } from "lucide-react";
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { Photo } from "@/components/photo";
+import { ArtDecor, ArtPlates, themeFor } from "@/components/art-banner";
 import { PageIntro } from "@/components/page-intro";
-import { bannerSrc, type BannerPhoto } from "@/lib/photos";
 
 export const metadata: Metadata = { title: "غرفه‌ها" };
-const cover = (art: string): BannerPhoto =>
-  ["apple-red", "apple-yellow", "grape-white", "walnut"].includes(art)
-    ? "banner-orchard"
-    : ["pomegranate", "barberry", "quince"].includes(art)
-      ? "banner-pomegranate"
-      : "banner-market";
+
+/** The produce a shop sells, most listings first: its cover shows them as plates. */
+function produceOf(shopId: string, art: string): string[] {
+  const count = new Map<string, number>();
+  for (const l of LISTINGS) if (l.shopId === shopId && l.status === "PUBLISHED") count.set(l.produceTypeId, (count.get(l.produceTypeId) ?? 0) + 1);
+  const kinds = [...count].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  return [art, ...kinds.filter((k) => k !== art)].slice(0, 3);
+}
 
 export default function ShopsPage() {
-  const shops = [...SHOPS]
-    .filter((s) => s.status === "ACTIVE")
-    .sort((a, b) => ratingBayes(b) - ratingBayes(a));
+  const shops = [...SHOPS].filter((s) => s.status === "ACTIVE").sort((a, b) => ratingBayes(b) - ratingBayes(a));
   return (
-    <div>
-      <PageIntro title="غرفه‌ها و باغدارها" description="فروشنده‌های تأییدشده‌ی نوبر، به ترتیب امتیاز خریدارها.">
-        <span className="nx-pagehead-count">{shops.length.toLocaleString("fa-IR")} غرفه‌ی فعال</span>
+    <div className="nb-page">
+      <PageIntro title="غرفه‌ها و باغدارها" description="فروشنده‌های تأییدشده‌ی نوبر از شهرهای ایران، به ترتیب امتیاز خریدارها." theme="orchard" produce={["apple-red", "pomegranate", "tangerine"]}>
+        <span className="nb-art-kicker">{shops.length.toLocaleString("fa-IR")} غرفه‌ی فعال</span>
       </PageIntro>
-      <ul className="studio-shops-directory">
-        {shops.map((s) => (
-          <li key={s.id}>
-            <Link href={`/shop/${s.id}`} className="studio-seller-card">
-              <div className="studio-seller-cover">
-                <Image
-                  src={bannerSrc(cover(s.art))}
-                  alt=""
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                />
-                <span>{SHOP_TYPE_FA[s.type]}</span>
-              </div>
-              <div className="studio-seller-info">
-                <Photo
-                  kind={s.art}
-                  alt=""
-                  sizes="64px"
-                  className="studio-seller-avatar"
-                />
-                <span className="studio-seller-score">
-                  <Star size={13} fill="currentColor" />
-                  {s.ratingAvg.toLocaleString("fa-IR")}
-                  <small>({s.ratingCount.toLocaleString("fa-IR")} نظر)</small>
+      <ul className="nb-shopgrid">
+        {shops.map((s) => {
+          const theme = themeFor(s.art);
+          const products = LISTINGS.filter((l) => l.shopId === s.id && l.status === "PUBLISHED").length;
+          return (
+            <li key={s.id}>
+              <Link href={`/shop/${s.id}`} className="nb-shopcard">
+                <span className={`nb-art nb-art-${theme} nb-shopcard-cover`} aria-hidden>
+                  <ArtDecor theme={theme} />
+                  <span className="nb-art-stage">
+                    <ArtPlates produce={produceOf(s.id, s.art)} sizes="140px" />
+                  </span>
+                  <span className="nb-shopcard-type">{SHOP_TYPE_FA[s.type]}</span>
                 </span>
-                <h2>
-                  {s.name}
-                  <BadgeCheck size={17} />
-                </h2>
-                <p>
-                  <MapPin size={13} />
-                  {cityName(s.cityId)}
-                  <span>·</span>
-                  {LISTINGS.filter(
-                    (l) => l.shopId === s.id && l.status === "PUBLISHED",
-                  ).length.toLocaleString("fa-IR")}{" "}
-                  محصول
-                </p>
-                <div className="studio-seller-story">
-                  <span>{s.story.title}</span>
-                  <ArrowUpLeft size={19} />
-                </div>
-              </div>
-            </Link>
-          </li>
-        ))}
+                <span className="nb-shopcard-body">
+                  <span className="nb-shopcard-name">
+                    {s.name}
+                    <BadgeCheck className="size-4 text-brand" aria-label="هویت تأییدشده" />
+                  </span>
+                  <span className="nb-shopcard-meta">
+                    <span>
+                      <MapPin className="size-3.5" aria-hidden /> {cityName(s.cityId)}
+                    </span>
+                    <span>
+                      <Package className="size-3.5" aria-hidden /> {products.toLocaleString("fa-IR")} محصول
+                    </span>
+                    <span className="nb-rating">
+                      <Star className="size-3.5" aria-hidden /> {s.ratingAvg.toLocaleString("fa-IR")}
+                      <small className="font-normal text-ink-soft">({s.ratingCount.toLocaleString("fa-IR")})</small>
+                    </span>
+                  </span>
+                  <span className="nb-shopcard-story">«{s.story.title}»</span>
+                  <span className="nb-shopcard-cta">
+                    دیدن غرفه <ArrowLeft className="size-4" aria-hidden />
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

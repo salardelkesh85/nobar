@@ -1,14 +1,20 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArtDecor, ArtPlates, type BannerTheme } from "./art-banner";
 
-/** Page heading panel: a title, one line of description, an optional link and an optional detail on the far side. */
+/**
+ * Page header drawn like the home banners: theme gradient and ornaments, the title, one line of description, an
+ * optional detail (a count) and link, and produce plates on the far side.
+ */
 export function PageIntro({
   title,
   description,
   children,
   href,
   action,
+  theme = "orchard",
+  produce = [],
 }: {
   /** kept for callers that still pass it; no longer shown */
   eyebrow?: string;
@@ -17,18 +23,31 @@ export function PageIntro({
   children?: ReactNode;
   href?: string;
   action?: string;
+  theme?: BannerTheme;
+  /** produce photo ids for the plates, largest first */
+  produce?: string[];
 }) {
   return (
-    <header className="nx-pagehead">
-      <div className="nx-pagehead-text">
-        <h1>{title}</h1>
-        {description ? <p>{description}</p> : null}
+    <header className={`nb-art nb-art-${theme} nb-pagehero`}>
+      <ArtDecor theme={theme} />
+      <div className="nb-pagehero-copy">
+        <h1 className="nb-pagehero-title">{title}</h1>
+        {description ? <p className="nb-pagehero-sub">{description}</p> : null}
+        {children || (href && action) ? (
+          <div className="nb-pagehero-row">
+            {children}
+            {href && action ? (
+              <Link href={href} className="nb-art-cta">
+                {action} <ArrowLeft className="size-4" aria-hidden />
+              </Link>
+            ) : null}
+          </div>
+        ) : null}
       </div>
-      {children ? <div className="nx-pagehead-detail">{children}</div> : null}
-      {href && action ? (
-        <Link href={href} className="nx-pagehead-link">
-          {action} <ArrowLeft className="size-4" aria-hidden />
-        </Link>
+      {produce.length ? (
+        <div className="nb-art-stage" aria-hidden>
+          <ArtPlates produce={produce} />
+        </div>
       ) : null}
     </header>
   );

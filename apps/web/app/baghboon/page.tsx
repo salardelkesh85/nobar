@@ -1,6 +1,7 @@
 "use client";
 
 import { cityName, etaPhrase, isNobar } from "@nobar/demo";
+import { ArtDecor } from "@/components/art-banner";
 import { toFaDigits } from "@nobar/fa";
 import { Button, ButtonLink, Card, cn, FreshnessBadge, LogoMark, NobarBadge, Toman } from "@nobar/ui";
 import { Check, Info, Mic, Scale, Send, X } from "lucide-react";
@@ -92,13 +93,15 @@ function Chat() {
 
   return (
     <div className="studio-chat mx-auto flex max-w-3xl flex-col gap-4">
-      <header className="flex items-center gap-3">
-        <span className="grid size-14 place-items-center rounded-full bg-brand-soft">
+      <header className="nb-art nb-art-orchard nb-chathead">
+        <ArtDecor theme="orchard" />
+        <span className="nb-chathead-mark">
           <LogoMark className="size-9" />
         </span>
-        <div>
-          <h1 className="text-xl font-extrabold">باغبون</h1>
-          <p className="text-sm text-ink-soft">دستیار خرید نوبر · ارسال به {cityName(dest)}</p>
+        <div className="nb-chathead-copy">
+          <span className="nb-art-kicker">دستیار هوشمند خرید</span>
+          <h1 className="nb-chathead-title">باغبون</h1>
+          <p className="nb-chathead-sub">بگویید چه می‌خواهید؛ از موجودی واقعی غرفه‌ها سبد می‌چیند · ارسال به {cityName(dest)}</p>
         </div>
       </header>
       <p className="flex gap-2 rounded-control border border-dashed border-line bg-surface p-3 text-xs leading-6 text-ink-soft">
