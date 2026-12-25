@@ -2,7 +2,7 @@ import { cityName, LISTINGS, ratingBayes, SHOP_TYPE_FA, SHOPS } from "@nobar/dem
 import { ArrowLeft, BadgeCheck, MapPin, Package, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArtDecor, ArtPlates, themeFor } from "@/components/art-banner";
+import { artClass, ArtDecor, ArtPicture, ArtPlates, themeFor } from "@/components/art-banner";
 import { PageIntro } from "@/components/page-intro";
 
 export const metadata: Metadata = { title: "غرفه‌ها" };
@@ -19,7 +19,7 @@ export default function ShopsPage() {
   const shops = [...SHOPS].filter((s) => s.status === "ACTIVE").sort((a, b) => ratingBayes(b) - ratingBayes(a));
   return (
     <div className="nb-page">
-      <PageIntro title="غرفه‌ها و باغدارها" description="فروشنده‌های تأییدشده‌ی نوبر از شهرهای ایران، به ترتیب امتیاز خریدارها." theme="orchard" produce={["apple-red", "pomegranate", "tangerine"]}>
+      <PageIntro title="غرفه‌ها و باغدارها" description="فروشنده‌های تأییدشده‌ی نوبر از شهرهای ایران، به ترتیب امتیاز خریدارها." theme="orchard" produce={["apple-red", "pomegranate", "tangerine"]} asset="pagehead/shops">
         <span className="nb-art-kicker">{shops.length.toLocaleString("fa-IR")} غرفه‌ی فعال</span>
       </PageIntro>
       <ul className="nb-shopgrid">
@@ -29,11 +29,16 @@ export default function ShopsPage() {
           return (
             <li key={s.id}>
               <Link href={`/shop/${s.id}`} className="nb-shopcard">
-                <span className={`nb-art nb-art-${theme} nb-shopcard-cover`} aria-hidden>
-                  <ArtDecor theme={theme} />
-                  <span className="nb-art-stage">
-                    <ArtPlates produce={produceOf(s.id, s.art)} sizes="140px" />
-                  </span>
+                <span className={`nb-art nb-art-${theme} nb-shopcard-cover${artClass(`shop/${s.id}`)}`} aria-hidden>
+                  <ArtPicture slot={`shop/${s.id}`} />
+                  {artClass(`shop/${s.id}`) ? null : (
+                    <>
+                      <ArtDecor theme={theme} />
+                      <span className="nb-art-stage">
+                        <ArtPlates produce={produceOf(s.id, s.art)} sizes="140px" />
+                      </span>
+                    </>
+                  )}
                   <span className="nb-shopcard-type">{SHOP_TYPE_FA[s.type]}</span>
                 </span>
                 <span className="nb-shopcard-body">

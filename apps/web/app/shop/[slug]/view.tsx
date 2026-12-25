@@ -6,7 +6,7 @@ import { BadgeCheck, Check, Clock, MapPin, Star, Truck } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ListingGrid } from "@/components/listing-card";
 import { Photo } from "@/components/photo";
-import { ArtDecor, ArtPlates, themeFor } from "@/components/art-banner";
+import { artClass, ArtDecor, ArtPicture, ArtPlates, themeFor } from "@/components/art-banner";
 import { useStore } from "@/lib/store";
 import { CatalogFailure, CatalogLoading } from "@/components/catalog-state";
 import { useCatalogSearch, useCatalogShop } from "@/lib/api-catalog";
@@ -34,13 +34,14 @@ export function ShopView({ id }: { id: string }) {
     <div className="space-y-4">
       {/* Shop header */}
       <header className="studio-shop-profile overflow-hidden rounded-card border border-line bg-surface">
-        <div className={`nb-art nb-art-${themeFor(shop.art)} nb-shopcover`} aria-hidden>
-          <ArtDecor theme={themeFor(shop.art)} />
+        <div className={`nb-art nb-art-${themeFor(shop.art)} nb-shopcover${artClass(`shop-cover/${shop.id}`)}`} aria-hidden>
+          <ArtPicture slot={`shop-cover/${shop.id}`} priority />
+          {artClass(`shop-cover/${shop.id}`) ? null : <ArtDecor theme={themeFor(shop.art)} />}
           <span className="nb-shopcover-story">
             <span className="nb-art-kicker">باغ‌نامه</span>
             <span className="nb-shopcover-title">{shop.story.title}</span>
           </span>
-          <span className="nb-art-stage">
+          <span className="nb-art-stage" hidden={artClass(`shop-cover/${shop.id}`) ? true : undefined}>
             <ArtPlates produce={[...new Set([shop.art, ...res.hits.map((h) => h.type.id)])].slice(0, 3)} sizes="220px" />
           </span>
         </div>

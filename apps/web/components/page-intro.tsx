@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArtDecor, ArtPlates, type BannerTheme } from "./art-banner";
+import { artClass, ArtDecor, ArtPicture, ArtPlates, type BannerTheme } from "./art-banner";
 
 /**
  * Page header drawn like the home banners: theme gradient and ornaments, the title, one line of description, an
@@ -15,6 +15,7 @@ export function PageIntro({
   action,
   theme = "orchard",
   produce = [],
+  asset,
 }: {
   /** kept for callers that still pass it; no longer shown */
   eyebrow?: string;
@@ -26,10 +27,14 @@ export function PageIntro({
   theme?: BannerTheme;
   /** produce photo ids for the plates, largest first */
   produce?: string[];
+  /** designed-artwork slot (lib/art-assets.ts) */
+  asset?: string;
 }) {
+  const designed = artClass(asset) !== "";
   return (
-    <header className={`nb-art nb-art-${theme} nb-pagehero`}>
-      <ArtDecor theme={theme} />
+    <header className={`nb-art nb-art-${theme} nb-pagehero${artClass(asset)}`}>
+      <ArtPicture slot={asset} priority />
+      {designed ? null : <ArtDecor theme={theme} />}
       <div className="nb-pagehero-copy">
         <h1 className="nb-pagehero-title">{title}</h1>
         {description ? <p className="nb-pagehero-sub">{description}</p> : null}
@@ -44,7 +49,7 @@ export function PageIntro({
           </div>
         ) : null}
       </div>
-      {produce.length ? (
+      {produce.length && !designed ? (
         <div className="nb-art-stage" aria-hidden>
           <ArtPlates produce={produce} />
         </div>

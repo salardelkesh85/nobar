@@ -1,7 +1,7 @@
 "use client";
 
 import { cityName, etaPhrase, isNobar } from "@nobar/demo";
-import { ArtDecor } from "@/components/art-banner";
+import { artClass, ArtDecor, ArtPicture } from "@/components/art-banner";
 import { toFaDigits } from "@nobar/fa";
 import { Button, ButtonLink, Card, cn, FreshnessBadge, LogoMark, NobarBadge, Toman } from "@nobar/ui";
 import { Check, Info, Mic, Scale, Send, X } from "lucide-react";
@@ -93,8 +93,9 @@ function Chat() {
 
   return (
     <div className="studio-chat mx-auto flex max-w-3xl flex-col gap-4">
-      <header className="nb-art nb-art-orchard nb-chathead">
-        <ArtDecor theme="orchard" />
+      <header className={`nb-art nb-art-orchard nb-chathead${artClass("baghboon/header")}`}>
+        <ArtPicture slot="baghboon/header" priority />
+        {artClass("baghboon/header") ? null : <ArtDecor theme="orchard" />}
         <span className="nb-chathead-mark">
           <LogoMark className="size-9" />
         </span>

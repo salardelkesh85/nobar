@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { read, useStore } from "@/lib/store";
 import { identityError } from "@/lib/api-identity";
-import { ArtDecor, ArtPlates } from "@/components/art-banner";
+import { artClass, ArtDecor, ArtPicture, ArtPlates } from "@/components/art-banner";
 import { Leaf, ShieldCheck, Truck } from "lucide-react";
 
 function LoginView() {
@@ -61,8 +61,9 @@ function LoginView() {
     }
   }
   return <div className="nb-auth">
-    <aside className="nb-art nb-art-orchard nb-auth-art" aria-hidden>
-      <ArtDecor theme="orchard" />
+    <aside className={`nb-art nb-art-orchard nb-auth-art${artClass("login/side")}`} aria-hidden>
+      <ArtPicture slot="login/side" />
+      {artClass("login/side") ? null : <ArtDecor theme="orchard" />}
       <span className="nb-auth-art-copy">
         <span className="nb-art-kicker">از باغ تا سفره</span>
         <span className="nb-auth-art-title">میوه‌ی تازه، مستقیم از باغدار</span>
@@ -72,7 +73,7 @@ function LoginView() {
           <li><Truck className="size-5" /> قیمت تمام‌شده تا درِ خانه، پیش از خرید</li>
         </ul>
       </span>
-      <span className="nb-art-stage"><ArtPlates produce={["apple-red", "pomegranate", "tangerine"]} sizes="200px" /></span>
+      <span className="nb-art-stage" hidden={artClass("login/side") ? true : undefined}><ArtPlates produce={["apple-red", "pomegranate", "tangerine"]} sizes="200px" /></span>
     </aside>
     <div className="nb-auth-card">
     <div className="mb-6 flex items-center justify-between"><Link href="/" aria-label="نوبر"><Logo /></Link>

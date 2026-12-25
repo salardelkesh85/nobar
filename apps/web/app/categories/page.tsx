@@ -22,7 +22,7 @@ export default function CategoriesPage() {
   const published = (typeId: string) => LISTINGS.filter((l) => l.produceTypeId === typeId && l.status === "PUBLISHED").length;
   return (
     <div className="nb-page">
-      <PageIntro title="دسته‌بندی محصولات" description="میوه، سبزی و خشکبار؛ هر محصول از چند غرفه، با قیمت تمام‌شده تا شهر شما." href="/season" action="تقویم فصل" theme="citrus" produce={["orange", "apple-red", "herbs"]} />
+      <PageIntro title="دسته‌بندی محصولات" description="میوه، سبزی و خشکبار؛ هر محصول از چند غرفه، با قیمت تمام‌شده تا شهر شما." href="/season" action="تقویم فصل" theme="citrus" produce={["orange", "apple-red", "herbs"]} asset="pagehead/categories" />
       <nav className="nb-chips nb-scroller" aria-label="رفتن به دسته">
         {CATEGORIES.map((c) => (
           <a key={c.id} href={`#category-${c.id}`} className="nb-chiplink">
@@ -38,7 +38,7 @@ export default function CategoriesPage() {
         return (
           <section key={c.id} id={`category-${c.id}`} className="nb-catblock scroll-mt-40" aria-label={c.name}>
             <ArtBanner
-              data={{ href: `/search?cat=${c.id}`, theme: THEME[c.id] ?? "orchard", kicker: `${total.toLocaleString("fa-IR")} محصول`, title: c.name, subtitle: BLURB[c.id], cta: "همه‌ی محصولات", produce: types.slice(0, 3).map((t) => t.id) }}
+              data={{ asset: `category/${c.id}`, href: `/search?cat=${c.id}`, theme: THEME[c.id] ?? "orchard", kicker: `${total.toLocaleString("fa-IR")} محصول`, title: c.name, subtitle: BLURB[c.id], cta: "همه‌ی محصولات", produce: types.slice(0, 3).map((t) => t.id) }}
             />
             <ul className="nb-typegrid">
               {types.map((pt) => (

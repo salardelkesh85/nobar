@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import { artAsset } from "@/lib/art-assets";
 import { Photo } from "./photo";
 
 export type BannerTheme = "pomegranate" | "citrus" | "orchard" | "winter" | "nuts" | "greens" | "kiwi";
@@ -18,6 +19,8 @@ export interface ArtBannerData {
   produce: string[];
   /** a short stamp in the corner, e.g. «برداشت امروز» */
   stamp?: string;
+  /** designed-artwork slot (lib/art-assets.ts); when its files exist they replace the code-drawn art */
+  asset?: string;
 }
 
 /** Decorative pieces drawn in SVG, so every banner is made from code and stays sharp on any screen. */
@@ -127,6 +130,25 @@ export function themeFor(kind: string | undefined): BannerTheme {
   return "orchard";
 }
 
+/** The designer's picture for a slot (desktop and phone files), or nothing when the slot has no files yet. */
+export function ArtPicture({ slot, priority }: { slot: string | undefined; priority?: boolean }) {
+  const a = artAsset(slot);
+  if (!a) return null;
+  return (
+    <picture className="nb-art-picture">
+      <source media="(max-width: 767px)" srcSet={a.mobileSrc} />
+      {/* eslint-disable-next-line @next/next/no-img-element -- static export: plain files, sized by CSS */}
+      <img src={a.desktopSrc} alt="" loading={priority ? "eager" : "lazy"} decoding="async" draggable={false} />
+    </picture>
+  );
+}
+
+/** Class names a surface gets when its slot has designed artwork (hides the code-drawn ornaments and plates). */
+export function artClass(slot: string | undefined): string {
+  const a = artAsset(slot);
+  return a ? (a.textInImage ? " has-art text-in-art" : " has-art") : "";
+}
+
 /** The glow and ornaments of a theme, for surfaces other than banners (page headers, shop covers). */
 export function ArtDecor({ theme }: { theme: BannerTheme }) {
   return (
@@ -157,10 +179,16 @@ export function ArtPlates({ produce, sizes = "200px" }: { produce: string[]; siz
 export function ArtBanner({ data, size = "card", priority, headingLevel }: { data: ArtBannerData; size?: "hero" | "card"; priority?: boolean; headingLevel?: "h1" | "h2" }) {
   const Title = headingLevel ?? "span";
   const [main, second, third] = data.produce;
+  const designed = artAsset(data.asset);
   return (
-    <Link href={data.href} className={`nb-art nb-art-${data.theme} nb-art-${size}`}>
-      <span className="nb-art-glow" aria-hidden />
-      {DECOR[data.theme]}
+    <Link href={data.href} className={`nb-art nb-art-${data.theme} nb-art-${size}${artClass(data.asset)}`}>
+      <ArtPicture slot={data.asset} priority={priority} />
+      {designed ? null : (
+        <>
+          <span className="nb-art-glow" aria-hidden />
+          {DECOR[data.theme]}
+        </>
+      )}
       <span className="nb-art-copy">
         {data.kicker ? <span className="nb-art-kicker">{data.kicker}</span> : null}
         <Title className="nb-art-title">{data.title}</Title>
@@ -169,7 +197,7 @@ export function ArtBanner({ data, size = "card", priority, headingLevel }: { dat
           {data.cta ?? "خرید"} <ArrowLeft className="size-4" aria-hidden />
         </span>
       </span>
-      <span className="nb-art-stage" aria-hidden>
+      <span className="nb-art-stage" aria-hidden hidden={designed ? true : undefined}>
         {third ? <Photo kind={third} alt="" sizes="160px" className="nb-art-plate nb-art-plate-3" /> : null}
         {second ? <Photo kind={second} alt="" sizes="200px" className="nb-art-plate nb-art-plate-2" /> : null}
         {main ? <Photo kind={main} alt="" sizes={size === "hero" ? "380px" : "260px"} priority={priority} className="nb-art-plate nb-art-plate-1" /> : null}

@@ -144,21 +144,21 @@ function SpecialOffers({ dest }: { dest: string }) {
 }
 
 const HERO: ArtBannerData[] = [
-  { href: "/p/pomegranate/", theme: "pomegranate", kicker: "نوبر این هفته", title: "انار ملس ساوه", subtitle: "دانه‌یاقوتی و آبدار، چیده‌شده همین هفته", cta: "خرید انار", produce: ["pomegranate", "barberry", "quince"], stamp: "برداشت این هفته" },
-  { href: "/search/?cat=citrus", theme: "citrus", kicker: "فصل مرکبات", title: "مرکبات شمال رسید", subtitle: "نارنگی، پرتقال و لیموشیرین از باغ‌های ساری", cta: "خرید مرکبات", produce: ["tangerine", "orange", "sweet-lime"], stamp: "نوبر فصل" },
-  { href: "/season/", theme: "winter", kicker: "تقویم فصل", title: "میوه‌های زمستان", subtitle: "کیوی، خرمالو و به برای روزهای سرد", cta: "ببینید چه در فصل است", produce: ["kiwi", "persimmon", "quince"] },
-  { href: "/p/apple-red/", theme: "orchard", kicker: "مستقیم از باغ", title: "سیب میاندوآب", subtitle: "دستی چیده و در باغ درجه‌بندی شده؛ بدون واسطه", cta: "خرید سیب", produce: ["apple-red", "apple-yellow", "walnut"], stamp: "از باغدار" },
-  { href: "/search/?cat=dried", theme: "nuts", kicker: "محصول امسال", title: "خشکبار تازه", subtitle: "گردوی ارومیه، زرشک قائن و خرمای بم", cta: "خرید خشکبار", produce: ["walnut", "barberry", "dates-mazafati"] },
-  { href: "/search/?cat=greens", theme: "greens", kicker: "برداشت امروز صبح", title: "سبزی تازه", subtitle: "سبزی خوردن و اسفناج، همان روزِ برداشت", cta: "خرید سبزی", produce: ["herbs", "spinach", "cucumber"], stamp: "امروز" },
+  { asset: "hero/pomegranate", href: "/p/pomegranate/", theme: "pomegranate", kicker: "نوبر این هفته", title: "انار ملس ساوه", subtitle: "دانه‌یاقوتی و آبدار، چیده‌شده همین هفته", cta: "خرید انار", produce: ["pomegranate", "barberry", "quince"], stamp: "برداشت این هفته" },
+  { asset: "hero/citrus", href: "/search/?cat=citrus", theme: "citrus", kicker: "فصل مرکبات", title: "مرکبات شمال رسید", subtitle: "نارنگی، پرتقال و لیموشیرین از باغ‌های ساری", cta: "خرید مرکبات", produce: ["tangerine", "orange", "sweet-lime"], stamp: "نوبر فصل" },
+  { asset: "hero/winter", href: "/season/", theme: "winter", kicker: "تقویم فصل", title: "میوه‌های زمستان", subtitle: "کیوی، خرمالو و به برای روزهای سرد", cta: "ببینید چه در فصل است", produce: ["kiwi", "persimmon", "quince"] },
+  { asset: "hero/apple", href: "/p/apple-red/", theme: "orchard", kicker: "مستقیم از باغ", title: "سیب میاندوآب", subtitle: "دستی چیده و در باغ درجه‌بندی شده؛ بدون واسطه", cta: "خرید سیب", produce: ["apple-red", "apple-yellow", "walnut"], stamp: "از باغدار" },
+  { asset: "hero/dried", href: "/search/?cat=dried", theme: "nuts", kicker: "محصول امسال", title: "خشکبار تازه", subtitle: "گردوی ارومیه، زرشک قائن و خرمای بم", cta: "خرید خشکبار", produce: ["walnut", "barberry", "dates-mazafati"] },
+  { asset: "hero/greens", href: "/search/?cat=greens", theme: "greens", kicker: "برداشت امروز صبح", title: "سبزی تازه", subtitle: "سبزی خوردن و اسفناج، همان روزِ برداشت", cta: "خرید سبزی", produce: ["herbs", "spinach", "cucumber"], stamp: "امروز" },
 ];
 
 const DUO_A: ArtBannerData[] = [
-  { href: "/p/kiwi/", theme: "kiwi", kicker: "ارگانیک", title: "کیوی آستارا", subtitle: "سفت چیده شده تا سالم برسد", cta: "خرید کیوی", produce: ["kiwi", "persimmon"], stamp: "نوبر" },
-  { href: "/search/?cat=veg", theme: "greens", kicker: "صیفی", title: "صیفی جیرفت", subtitle: "گوجه، خیار و بادمجان فضای باز", cta: "خرید صیفی", produce: ["tomato", "cucumber", "eggplant"] },
+  { asset: "duo/kiwi", href: "/p/kiwi/", theme: "kiwi", kicker: "ارگانیک", title: "کیوی آستارا", subtitle: "سفت چیده شده تا سالم برسد", cta: "خرید کیوی", produce: ["kiwi", "persimmon"], stamp: "نوبر" },
+  { asset: "duo/jiroft", href: "/search/?cat=veg", theme: "greens", kicker: "صیفی", title: "صیفی جیرفت", subtitle: "گوجه، خیار و بادمجان فضای باز", cta: "خرید صیفی", produce: ["tomato", "cucumber", "eggplant"] },
 ];
 const DUO_B: ArtBannerData[] = [
-  { href: "/p/dates-mazafati/", theme: "nuts", kicker: "هدیه", title: "خرمای مضافتی بم", subtitle: "نرم و تیره، در جعبه‌ی هدیه", cta: "خرید خرما", produce: ["dates-mazafati", "walnut"] },
-  { href: "/search/?q=%D8%B1%D8%A8", theme: "pomegranate", kicker: "برای خانه", title: "رب و مربای خانگی", subtitle: "انار ترش رب‌گیری و به معطر مربایی", cta: "دیدن محصولات", produce: ["pomegranate", "quince"] },
+  { asset: "duo/dates", href: "/p/dates-mazafati/", theme: "nuts", kicker: "هدیه", title: "خرمای مضافتی بم", subtitle: "نرم و تیره، در جعبه‌ی هدیه", cta: "خرید خرما", produce: ["dates-mazafati", "walnut"] },
+  { asset: "duo/homemade", href: "/search/?q=%D8%B1%D8%A8", theme: "pomegranate", kicker: "برای خانه", title: "رب و مربای خانگی", subtitle: "انار ترش رب‌گیری و به معطر مربایی", cta: "دیدن محصولات", produce: ["pomegranate", "quince"] },
 ];
 
 function Duo({ items }: { items: ArtBannerData[] }) {

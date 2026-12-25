@@ -16,6 +16,7 @@ export default function SeasonPage() {
         title="تقویم نوبر"
         description="هر محصول در کدام ماه‌ها فصل دارد؛ خانه‌های پررنگ اوج فصل است."
         theme="winter"
+        asset="pagehead/season"
         produce={PRODUCE_TYPES.filter((t) => t.months.includes(month)).slice(0, 3).map((t) => t.id)}
       >
         <span className="nb-art-kicker">ماه جاری: {JALALI_MONTHS[month - 1]}</span>
