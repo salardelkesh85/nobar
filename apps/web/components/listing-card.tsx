@@ -100,10 +100,39 @@ export function ListingGrid({ hits, className }: { hits: SearchHit[]; className?
   );
 }
 
-/** Horizontal rail with scroll-snap; arrow buttons on devices with a pointer, swipe on touch. */
-export function Rail({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+/**
+ * Horizontal rail with scroll-snap; arrow buttons on devices with a pointer, swipe on touch. `autoMs` moves it one card
+ * at a time and wraps to the start at the end; it pauses while the pointer, focus or a finger is on it, while the tab
+ * is hidden, and never runs with reduced motion.
+ */
+export function Rail({ children, label, className, autoMs }: { children: ReactNode; label?: string; className?: string; autoMs?: number }) {
   const track = useRef<HTMLUListElement>(null);
+  const wrap = useRef<HTMLDivElement>(null);
+  // a finger on the rail pauses it for a few seconds after it lifts
+  const touchedAt = useRef(0);
   const [edge, setEdge] = useState({ start: true, end: false });
+
+  useEffect(() => {
+    if (!autoMs || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      const el = track.current;
+      const box = wrap.current;
+      // read the live state each tick, so a missed "leave" event can never stop the rail for good
+      const held = !box || box.matches(":hover") || box.contains(document.activeElement) || Date.now() - touchedAt.current < 4000;
+      if (!el || held || document.visibilityState !== "visible") return;
+      const first = el.firstElementChild as HTMLElement | null;
+      const step = (first?.getBoundingClientRect().width ?? 200) + parseFloat(getComputedStyle(el).columnGap || "12");
+      const pos = Math.abs(el.scrollLeft);
+      // RTL: 0 is the start and positions grow negative toward the end
+      const target = pos + el.clientWidth >= el.scrollWidth - 8 ? 0 : el.scrollLeft - step;
+      el.scrollTo({ left: target, behavior: "smooth" });
+      // some browsers skip smooth scrolling (background tabs, power saving): then jump
+      window.setTimeout(() => {
+        if (Math.abs(el.scrollLeft - target) > step / 2 && !box.matches(":hover")) el.scrollTo({ left: target });
+      }, 900);
+    }, autoMs);
+    return () => window.clearInterval(timer);
+  }, [autoMs]);
 
   const update = useCallback(() => {
     const el = track.current;
@@ -129,7 +158,7 @@ export function Rail({ children, label, className }: { children: ReactNode; labe
   };
 
   return (
-    <div className={cn("nb-rail", className)}>
+    <div ref={wrap} className={cn("nb-rail", className)} onTouchStart={() => (touchedAt.current = Date.now())} onTouchEnd={() => (touchedAt.current = Date.now())}>
       <ul ref={track} className="nb-rail-track nb-scroller" onScroll={update} aria-label={label}>
         {children}
       </ul>

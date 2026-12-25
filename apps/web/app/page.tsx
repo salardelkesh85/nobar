@@ -31,19 +31,18 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ListingCard, ListingRail, Rail } from "@/components/listing-card";
 import { Photo } from "@/components/photo";
-import { type Promo, PromoCarousel } from "@/components/promo-carousel";
+import { ArtBanner, type ArtBannerData } from "@/components/art-banner";
+import { HeroSlider } from "@/components/hero-slider";
 import { Recommendations } from "@/components/recommendations";
 import { useCatalogSearch } from "@/lib/api-catalog";
 import { API_URL } from "@/lib/api-config";
-import { bannerSrc } from "@/lib/photos";
 import { useStore } from "@/lib/store";
 
-const RAIL = 12;
+const RAIL = 20;
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
 function Section({ title, sub, href, children, flat }: { title: string; sub?: string; href?: string; children: ReactNode; flat?: boolean }) {
@@ -87,10 +86,18 @@ function ProductRow(props: { params: SearchParams; title: string; sub?: string; 
   );
 }
 
-/** «نوبر» panel: the season's first harvests on a pomegranate background. No fake countdown — Nobar has no discounts. */
-function NobarDeal({ params }: { params: SearchParams }) {
-  const { result, loading } = useCatalogSearch(params, { pageSize: RAIL });
-  const hits = result.hits.slice(0, RAIL);
+/**
+ * «پیشنهاد ویژه» panel on a pomegranate background: the season's first harvests, then the freshest listings for the
+ * buyer's city. It scrolls by itself one card at a time. No fake countdown or discount — Nobar has none.
+ */
+function SpecialOffers({ dest }: { dest: string }) {
+  const nobar = useCatalogSearch({ dest, nobarOnly: true, sort: "newest" }, { pageSize: 20 });
+  const fresh = useCatalogSearch({ dest, sort: "freshness", freshOnly: true }, { pageSize: 24 });
+  const loading = nobar.loading || fresh.loading;
+  const hits = useMemo(() => {
+    const seen = new Set<string>();
+    return [...nobar.result.hits, ...fresh.result.hits].filter((h) => !seen.has(h.listing.id) && seen.add(h.listing.id)).slice(0, 20);
+  }, [nobar.result.hits, fresh.result.hits]);
   if (!loading && !hits.length) return null;
   return (
     <section className="nb-deal" aria-labelledby="nb-deal-title">
@@ -100,12 +107,14 @@ function NobarDeal({ params }: { params: SearchParams }) {
         </span>
         <div>
           <h2 id="nb-deal-title" className="nb-deal-title">
-            نوبرهای فصل
+            پیشنهاد
+            <br />
+            ویژه
           </h2>
-          <p className="nb-deal-sub">اولین برداشت‌ها، چند روز زودتر از بازار، مستقیم از باغ.</p>
+          <p className="nb-deal-sub">نوبرهای فصل و تازه‌چین‌هایی که تازه به شهر شما می‌رسند.</p>
         </div>
         <span className="nb-deal-week">
-          <Clock3 className="size-4" aria-hidden /> برداشت همین هفته
+          <Clock3 className="size-4" aria-hidden /> تازه‌شده امروز
         </span>
         <Link href="/search/?nobar=1" className="nb-deal-all">
           مشاهده همه <ArrowLeft className="size-4" aria-hidden />
@@ -114,7 +123,7 @@ function NobarDeal({ params }: { params: SearchParams }) {
       {loading ? (
         <RailSkeleton n={5} />
       ) : (
-        <Rail label="نوبرهای فصل">
+        <Rail label="پیشنهاد ویژه" autoMs={3500}>
           {hits.map((h) => (
             <li key={h.listing.id}>
               <ListingCard hit={h} variant="row" />
@@ -125,12 +134,40 @@ function NobarDeal({ params }: { params: SearchParams }) {
               <span aria-hidden>
                 <ArrowLeft className="size-6" />
               </span>
-              همه‌ی نوبرهای فصل
+              همه‌ی پیشنهادها
             </Link>
           </li>
         </Rail>
       )}
     </section>
+  );
+}
+
+const HERO: ArtBannerData[] = [
+  { href: "/p/pomegranate/", theme: "pomegranate", kicker: "نوبر این هفته", title: "انار ملس ساوه", subtitle: "دانه‌یاقوتی و آبدار، چیده‌شده همین هفته", cta: "خرید انار", produce: ["pomegranate", "barberry", "quince"], stamp: "برداشت این هفته" },
+  { href: "/search/?cat=citrus", theme: "citrus", kicker: "فصل مرکبات", title: "مرکبات شمال رسید", subtitle: "نارنگی، پرتقال و لیموشیرین از باغ‌های ساری", cta: "خرید مرکبات", produce: ["tangerine", "orange", "sweet-lime"], stamp: "نوبر فصل" },
+  { href: "/season/", theme: "winter", kicker: "تقویم فصل", title: "میوه‌های زمستان", subtitle: "کیوی، خرمالو و به برای روزهای سرد", cta: "ببینید چه در فصل است", produce: ["kiwi", "persimmon", "quince"] },
+  { href: "/p/apple-red/", theme: "orchard", kicker: "مستقیم از باغ", title: "سیب میاندوآب", subtitle: "دستی چیده و در باغ درجه‌بندی شده؛ بدون واسطه", cta: "خرید سیب", produce: ["apple-red", "apple-yellow", "walnut"], stamp: "از باغدار" },
+  { href: "/search/?cat=dried", theme: "nuts", kicker: "محصول امسال", title: "خشکبار تازه", subtitle: "گردوی ارومیه، زرشک قائن و خرمای بم", cta: "خرید خشکبار", produce: ["walnut", "barberry", "dates-mazafati"] },
+  { href: "/search/?cat=greens", theme: "greens", kicker: "برداشت امروز صبح", title: "سبزی تازه", subtitle: "سبزی خوردن و اسفناج، همان روزِ برداشت", cta: "خرید سبزی", produce: ["herbs", "spinach", "cucumber"], stamp: "امروز" },
+];
+
+const DUO_A: ArtBannerData[] = [
+  { href: "/p/kiwi/", theme: "kiwi", kicker: "ارگانیک", title: "کیوی آستارا", subtitle: "سفت چیده شده تا سالم برسد", cta: "خرید کیوی", produce: ["kiwi", "persimmon"], stamp: "نوبر" },
+  { href: "/search/?cat=veg", theme: "greens", kicker: "صیفی", title: "صیفی جیرفت", subtitle: "گوجه، خیار و بادمجان فضای باز", cta: "خرید صیفی", produce: ["tomato", "cucumber", "eggplant"] },
+];
+const DUO_B: ArtBannerData[] = [
+  { href: "/p/dates-mazafati/", theme: "nuts", kicker: "هدیه", title: "خرمای مضافتی بم", subtitle: "نرم و تیره، در جعبه‌ی هدیه", cta: "خرید خرما", produce: ["dates-mazafati", "walnut"] },
+  { href: "/search/?q=%D8%B1%D8%A8", theme: "pomegranate", kicker: "برای خانه", title: "رب و مربای خانگی", subtitle: "انار ترش رب‌گیری و به معطر مربایی", cta: "دیدن محصولات", produce: ["pomegranate", "quince"] },
+];
+
+function Duo({ items }: { items: ArtBannerData[] }) {
+  return (
+    <div className="nb-duo">
+      {items.map((b) => (
+        <ArtBanner key={b.href} data={b} />
+      ))}
+    </div>
   );
 }
 
@@ -228,32 +265,10 @@ export default function HomePage() {
     return [...count].map(([id, n]) => ({ id, count: n })).sort((a, b) => b.count - a.count);
   }, []);
 
-  const promos: Promo[] = [
-    { href: "/search/?nobar=1", src: bannerSrc("banner-pomegranate"), kicker: "نوبر این هفته", title: "نوبرهای این هفته رسید", body: "اولین برداشت‌های فصل، مستقیم از باغ؛ با تاریخ برداشت روی هر بسته.", cta: "دیدن نوبرها" },
-    { href: "/search/?sort=landed", src: bannerSrc("banner-market"), kicker: "قیمت شفاف", title: `قیمت تمام‌شده تا ${city}`, body: "قیمت کالا و هزینه‌ی ارسال، یک‌جا و پیش از خرید. بدون هزینه‌ی پنهان.", cta: "ارزان‌ترین‌ها" },
-    { href: "/shops/", src: bannerSrc("banner-orchard"), kicker: "بدون واسطه", title: "از خود باغدار بخرید", body: "غرفه‌های تأییدشده از شهرهای ایران؛ هر غرفه با امتیاز و نظر خریدارها.", cta: "غرفه‌گردی" },
-  ];
 
   return (
     <div className="nb-home">
-      <div className="nb-hero">
-        <PromoCarousel slides={promos} />
-        <div className="nb-hero-side">
-          <Link href="/baghboon/" className="nb-tile">
-            <Image src={bannerSrc("banner-harvest")} alt="" fill sizes="(max-width: 1023px) 50vw, 440px" className="nb-tile-img" />
-            <span className="nb-tile-tag nb-chip nb-chip-fresh">
-              <Sprout className="size-3" aria-hidden /> هوش مصنوعی
-            </span>
-            <strong>سبدت را باغبون بچیند</strong>
-            <span>بگو برای چند نفر و با چه بودجه‌ای</span>
-          </Link>
-          <Link href="/season/" className="nb-tile">
-            <Image src={bannerSrc("banner-orchard")} alt="" fill sizes="(max-width: 1023px) 50vw, 440px" className="nb-tile-img" />
-            <strong>تقویم فصل</strong>
-            <span>هر میوه کی در اوج طعم است</span>
-          </Link>
-        </div>
-      </div>
+      <HeroSlider slides={HERO} />
 
       <nav className="nb-services" aria-label="دسترسی سریع">
         {SERVICES.map(({ href, label, icon: Icon, tone, tag }) => (
@@ -291,7 +306,7 @@ export default function HomePage() {
         </ul>
       </Section>
 
-      <NobarDeal params={{ dest, nobarOnly: true, sort: "newest" }} />
+      <SpecialOffers dest={dest} />
 
       <ul className="nb-trust" aria-label="چرا نوبر">
         {TRUST.map(({ icon: Icon, tone, title, body }) => (
@@ -319,6 +334,8 @@ export default function HomePage() {
           ))}
         </ul>
       </Section>
+
+      <Duo items={DUO_A} />
 
       <Recommendations for={{ home: true }} title="پیشنهاد امروز برای شما" />
 
@@ -351,6 +368,12 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <Duo items={DUO_B} />
+
+      {CATEGORIES.map((c) => (
+        <ProductRow key={c.id} params={{ dest, category: c.id, sort: "rating" }} title={c.name} sub={`بهترین ${c.name} تا ${city}، به ترتیب امتیاز`} href={`/search/?cat=${c.id}`} />
+      ))}
 
       <ProductRow params={{ dest, sort: "landed" }} title="به‌صرفه‌ترین تا درِ خانه" sub="ارزان‌ترین قیمت هر کیلو، با هزینه‌ی ارسال" href="/search/?sort=landed" />
 
