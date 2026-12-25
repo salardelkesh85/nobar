@@ -15,7 +15,7 @@ let api: RunningService<ApiConfig>;
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(46_000 + Math.floor(Math.random() * 900)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "false", ORDER_TIMER_SEC: "0" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "false", ORDER_TIMER_SEC: "0" },
   });
 });
 afterAll(async () => {

@@ -104,13 +104,16 @@ export async function startService<C extends BaseConfig>(
   await def.configure?.({ app, deps });
 
   await app.listen(config.PORT, config.HOST);
+  // PORT=0 lets the OS pick a free port (tests run many servers in parallel); report the one actually bound
+  const bound = fastify.server.address();
+  const port = bound && typeof bound === "object" ? bound.port : config.PORT;
   outbox.start();
   const cleanup = await def.onStart?.({ app, deps });
-  log.info({ port: config.PORT, db: db.kind, bus: bus.kind }, `${def.name} listening`);
+  log.info({ port, db: db.kind, bus: bus.kind }, `${def.name} listening`);
 
   return {
     name: def.name,
-    url: `http://localhost:${config.PORT}`,
+    url: `http://localhost:${port}`,
     app,
     deps,
     async stop() {

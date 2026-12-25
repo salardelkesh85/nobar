@@ -106,7 +106,7 @@ describe("Melipayamak", () => {
 
 describe("general rate limit", () => {
   it("answers 429 with Retry-After once one IP passes the per-minute limit, and never limits health checks", async () => {
-    const api = await startService(apiService(), { overrides: { PORT: String(41_000 + Math.floor(Math.random() * 900)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", ORDER_TIMER_SEC: "0", RATE_LIMIT_PER_MIN: "5" } });
+    const api = await startService(apiService(), { overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", ORDER_TIMER_SEC: "0", RATE_LIMIT_PER_MIN: "5" } });
     try {
       const get = (path: string, ip = "10.1.1.1") => fetch(`${api.url}${path}`, { headers: { "x-forwarded-for": ip } });
       for (let i = 0; i < 5; i++) expect((await get("/v1/catalog/categories")).status).toBe(200);

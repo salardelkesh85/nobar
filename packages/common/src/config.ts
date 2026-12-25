@@ -11,7 +11,8 @@ export const baseConfigSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   SERVICE_NAME: z.string().min(1),
   HOST: z.string().default("0.0.0.0"),
-  PORT: z.coerce.number().int().positive(),
+  /** 0 = any free port (tests) */
+  PORT: z.coerce.number().int().min(0).max(65_535),
   /**
    * Which proxies may set X-Forwarded-For (the client IP used by rate limits): "loopback" (default),
    * "true" (any — only behind an ingress that overwrites the header), "false", or IPs/CIDRs (comma separated).

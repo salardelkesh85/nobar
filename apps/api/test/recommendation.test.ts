@@ -52,7 +52,7 @@ let a: Hit["listing"];
 let b: Hit["listing"];
 
 beforeAll(async () => {
-  api = await startService(apiService(), { overrides: { PORT: String(43_000 + Math.floor(Math.random() * 900)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ORDER_TIMER_SEC: "0" } });
+  api = await startService(apiService(), { overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ORDER_TIMER_SEC: "0" } });
   const hits: Hit[] = (await get(`/v1/search?dest=${DEST}`)).body.hits;
   a = hits[0]!.listing;
   // something of another kind that the season alone would not put first
@@ -105,7 +105,7 @@ describe("recommendations", () => {
   });
 
   it("can be switched off by the feature flag", async () => {
-    const off = await startService(apiService(), { overrides: { PORT: String(42_000 + Math.floor(Math.random() * 900)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", ORDER_TIMER_SEC: "0", RECOMMENDATIONS: "false" } });
+    const off = await startService(apiService(), { overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", ORDER_TIMER_SEC: "0", RECOMMENDATIONS: "false" } });
     try {
       expect((await call(off.url, "GET", `/v1/recommendations?dest=${DEST}`)).body).toEqual({ enabled: false, items: [] });
     } finally {

@@ -42,7 +42,7 @@ async function address(cookie: string) {
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(47_000 + Math.floor(Math.random() * 1_000)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", CORS_ORIGINS: "http://localhost:3000" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", CORS_ORIGINS: "http://localhost:3000" },
   });
 });
 afterAll(async () => {

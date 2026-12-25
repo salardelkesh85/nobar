@@ -11,7 +11,7 @@ import { apiService } from "../src/app";
 it("seeds categories, produce types and commission rates without demo data, and keeps staff edits across restarts", { timeout: 60_000 }, async () => {
   const dataDir = mkdtempSync(path.join(tmpdir(), "nobar-start-"));
   const start = () =>
-    startService(apiService(), { overrides: { PORT: String(39_000 + Math.floor(Math.random() * 900)), DATA_DIR: dataDir, LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "false", ORDER_TIMER_SEC: "0" } });
+    startService(apiService(), { overrides: { PORT: "0", DATA_DIR: dataDir, LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "false", ORDER_TIMER_SEC: "0" } });
 
   let api = await start();
   try {

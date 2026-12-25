@@ -44,7 +44,7 @@ async function signIn(phone = newPhone()) {
 beforeAll(async () => {
   api = await startService(apiService(), {
     overrides: {
-      PORT: String(40_000 + Math.floor(Math.random() * 10_000)),
+      PORT: "0",
       DATA_DIR: "memory",
       LOG_LEVEL: "silent",
       NODE_ENV: "test",

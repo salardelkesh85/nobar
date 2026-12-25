@@ -58,7 +58,7 @@ beforeAll(async () => {
   await new Promise<void>((r) => model.listen(0, "127.0.0.1", r));
   api = await startService(apiService(), {
     overrides: {
-      PORT: String(44_000 + Math.floor(Math.random() * 900)),
+      PORT: "0",
       DATA_DIR: "memory",
       LOG_LEVEL: "silent",
       NODE_ENV: "test",

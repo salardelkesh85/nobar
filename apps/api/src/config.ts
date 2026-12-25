@@ -4,7 +4,7 @@ import { z } from "zod";
 const flag = z.enum(["true", "false"]).optional();
 
 export const apiConfigSchema = baseConfigSchema.extend({
-  PORT: z.coerce.number().int().positive().default(4000),
+  PORT: z.coerce.number().int().min(0).max(65_535).default(4000),
   /** browser apps allowed to call the API (comma separated) */
   CORS_ORIGINS: z.string().default("http://localhost:3000,http://localhost:3001,http://localhost:3002"),
 

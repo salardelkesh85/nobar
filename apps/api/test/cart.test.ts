@@ -35,7 +35,7 @@ async function signIn(phone = newPhone()) {
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(45_000 + Math.floor(Math.random() * 2_000)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", CORS_ORIGINS: "http://localhost:3000" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", CORS_ORIGINS: "http://localhost:3000" },
   });
 });
 afterAll(async () => {

@@ -61,7 +61,7 @@ async function deliveredOrder() {
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(49_900 + Math.floor(Math.random() * 90)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ADMIN_PHONES: ADMIN, ORDER_TIMER_SEC: "0" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ADMIN_PHONES: ADMIN, ORDER_TIMER_SEC: "0" },
   });
   seller = await signIn();
   admin = await signIn(ADMIN);

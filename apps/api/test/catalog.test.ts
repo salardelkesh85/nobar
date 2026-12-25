@@ -22,7 +22,7 @@ async function get<T>(path: string): Promise<{ status: number; body: T }> {
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(40_000 + Math.floor(Math.random() * 10_000)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "true" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", SEED_DEMO: "true" },
   });
 });
 afterAll(async () => {

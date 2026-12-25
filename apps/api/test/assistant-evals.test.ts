@@ -50,7 +50,7 @@ async function signIn(phone = `0918${String(++n).padStart(7, "0")}`): Promise<st
 
 beforeAll(async () => {
   api = await startService(apiService(), {
-    overrides: { PORT: String(45_000 + Math.floor(Math.random() * 900)), DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ADMIN_PHONES: ADMIN, ORDER_TIMER_SEC: "0" },
+    overrides: { PORT: "0", DATA_DIR: "memory", LOG_LEVEL: "silent", NODE_ENV: "test", OTP_ECHO: "true", ADMIN_PHONES: ADMIN, ORDER_TIMER_SEC: "0" },
   });
   admin = await signIn(ADMIN);
 });
